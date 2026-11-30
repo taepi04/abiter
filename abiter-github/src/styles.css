@@ -68,3 +68,6 @@ button{ -webkit-tap-highlight-color:transparent; touch-action:manipulation }
 .placed-alien:active,.drawer-alien:active{cursor:grabbing}
 .drawer-alien[draggable="true"]{cursor:grab}
 .map-canvas:has(.drop-hint){outline:2px dashed #8debd5;outline-offset:-8px}
+
+.map-canvas.drag-ready{outline:3px dashed #8debd5;outline-offset:-9px;cursor:copy}
+.map-canvas.drag-ready .drop-hint{display:block;box-shadow:0 0 0 2px #8debd566}
