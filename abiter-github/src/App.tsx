@@ -49,16 +49,29 @@ function Header({ title, subtitle, night = false }: { title: string; subtitle: s
 }
 function App() {
   const [tab, setTab] = useState<Tab>('home')
+  const [tabHistory, setTabHistory] = useState<Tab[]>([])
   const [parentOpen, setParentOpen] = useState(false)
   const { state } = useAbiter()
-  const current = nav.find(n => n.id === tab)!
+  const goTo = (next: Tab) => {
+    if (next === tab) return
+    setTabHistory(history => [...history, tab])
+    setTab(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const goBack = () => {
+    const previous = tabHistory[tabHistory.length - 1] || 'home'
+    setTabHistory(history => history.slice(0, -1))
+    setTab(previous)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   return <div className="app-shell">
     <div className="ambient ambient-one"/><div className="ambient ambient-two"/>
     <main className="main-content">
+      {tab !== 'home' && <div className="page-toolbar"><button className="global-back" onClick={goBack} aria-label="이전 화면으로 돌아가기"><ArrowRight size={16} className="back-arrow"/> 뒤로가기</button><button className="home-shortcut" onClick={() => goTo('home')}>홈으로</button></div>}
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .2 }}>
-          {tab === 'home' && <HomePage go={setTab}/>}
-          {tab === 'create' && <CreatePage onSaved={() => setTab('dex')}/>}
+          {tab === 'home' && <HomePage go={goTo}/>}
+          {tab === 'create' && <CreatePage onSaved={() => goTo('dex')}/>}
           {tab === 'map' && <MapPage/>}
           {tab === 'explore' && <ExplorePage/>}
           {tab === 'dex' && <DexPage/>}
@@ -69,7 +82,7 @@ function App() {
     <nav className="bottom-nav" aria-label="주요 메뉴">
       {nav.map(item => {
         const Icon = item.icon
-        return <button key={item.id} className={tab === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setTab(item.id)}>
+        return <button key={item.id} className={tab === item.id ? 'nav-item active' : 'nav-item'} onClick={() => goTo(item.id)}>
           <Icon size={21} strokeWidth={tab === item.id ? 2.7 : 2}/><span>{item.label}</span>
         </button>
       })}
