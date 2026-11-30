@@ -230,7 +230,7 @@ function ExplorePage() {
   </>
   if (mode === 'pattern') return <>
     <Header title="패턴 순서 기억하기" subtitle="빛나는 우주 기호의 순서를 기억해줘!"/>
-    <div className="game-card pattern-card"><div className="pattern-sequence">{[0,1,2].map((n)=><div className="pattern-dot" key={n}>{patternStarted ? ['☾','✦','◈'][pattern[n]] : '✧'}</div>)}</div><p>{patternStarted ? '기억한 순서대로 아래 기호를 눌러줘.' : '시작 버튼을 누르고 순서를 확인해봐!'}</p><div className="pattern-buttons">{['☾','✦','◈'].map((s,i)=><button key={s} onClick={()=>tapPattern(i)}>{s}</button>)}</div><button className="primary-btn" onClick={()=>{setPatternStarted(true);setSequence([]);setPatternDone(false);setMessage('')}}>패턴 시작하기</button>{message && <p className="success-note">{message}</p>}<div className="pattern-exit-row"><button className="secondary-btn" onClick={()=>setMode('menu')}><X size={16}/> 그만하기</button></div></div>
+    <div className="pattern-screen"><div className="pattern-exit-row"><button className="secondary-btn" onClick={()=>setMode('menu')}><X size={16}/> 그만하기</button></div><div className="game-card pattern-card"><div className="pattern-sequence">{[0,1,2].map((n)=><div className="pattern-dot" key={n}>{patternStarted ? ['☾','✦','◈'][pattern[n]] : '✧'}</div>)}</div><p>{patternStarted ? '기억한 순서대로 아래 기호를 눌러줘.' : '시작 버튼을 누르고 순서를 확인해봐!'}</p><div className="pattern-buttons">{['☾','✦','◈'].map((s,i)=><button key={s} onClick={()=>tapPattern(i)}>{s}</button>)}</div><button className="primary-btn" onClick={()=>{setPatternStarted(true);setSequence([]);setPatternDone(false);setMessage('')}}>패턴 시작하기</button>{message && <p className="success-note">{message}</p>}</div></div>
   </>
   return <>
     <Header title="탐험하기" subtitle="오늘은 어떤 모험을 떠나볼까?"/>
