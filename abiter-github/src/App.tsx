@@ -27,17 +27,25 @@ const antennaOptions = ['〰', '✦', '⌁']
 function AlienArt({ alien, size = 94 }: { alien?: Alien; size?: number }) {
   const color = alien?.parts.color || '#9DE9D7'
   const eyes = alien?.parts.eyes || '● ●'
+  const antenna = alien?.parts.antenna || '✦'
   return <svg width={size} height={size * 1.12} viewBox="0 0 120 134" role="img" aria-label={alien?.name || '외계인 친구'}>
     <path d="M60 34 Q34 5 28 18 Q25 29 49 42" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round"/>
     <path d="M60 34 Q85 2 96 18 Q99 30 72 43" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round"/>
     <circle cx="60" cy="73" r="47" fill={color} stroke="#253252" strokeWidth="4"/>
-    <ellipse cx="43" cy="68" rx="9" ry="12" fill="#26324d"/>
-    <ellipse cx="77" cy="68" rx="9" ry="12" fill="#26324d"/>
-    <circle cx="46" cy="64" r="3" fill="white"/><circle cx="80" cy="64" r="3" fill="white"/>
+    {eyes === '♥ ♥' ? <>
+      <text x="43" y="76" textAnchor="middle" fontSize="24" fill="#26324d">♥</text><text x="77" y="76" textAnchor="middle" fontSize="24" fill="#26324d">♥</text>
+    </> : eyes === '◕ ◕' ? <>
+      <circle cx="43" cy="69" r="11" fill="#26324d"/><circle cx="77" cy="69" r="11" fill="#26324d"/>
+      <path d="M32 68 A11 11 0 0 1 54 68 M66 68 A11 11 0 0 1 88 68" fill="none" stroke={color} strokeWidth="4"/>
+      <circle cx="46" cy="72" r="3" fill="white"/><circle cx="80" cy="72" r="3" fill="white"/>
+    </> : <>
+      <ellipse cx="43" cy="68" rx="9" ry="12" fill="#26324d"/><ellipse cx="77" cy="68" rx="9" ry="12" fill="#26324d"/>
+      <circle cx="46" cy="64" r="3" fill="white"/><circle cx="80" cy="64" r="3" fill="white"/>
+    </>}
     <path d="M49 89 Q60 100 72 89" fill="none" stroke="#26324d" strokeWidth="4" strokeLinecap="round"/>
     <circle cx="27" cy="83" r="7" fill="#F69EB5" opacity=".7"/><circle cx="93" cy="83" r="7" fill="#F69EB5" opacity=".7"/>
     <path d="M26 105 Q60 126 94 105" fill="none" stroke="#26324d" strokeWidth="5" strokeLinecap="round"/>
-    <text x="60" y="18" textAnchor="middle" fontSize="16" fill="#fff">{alien?.parts.antenna === '✦' ? '✦' : '✧'}</text>
+    <text x="60" y="18" textAnchor="middle" fontSize="19" fontWeight="bold" fill="#fff">{antenna}</text>
   </svg>
 }
 function Header({ title, subtitle, night = false }: { title: string; subtitle: string; night?: boolean }) {
@@ -133,8 +141,8 @@ function CreatePage({ onSaved }: { onSaved: () => void }) {
       <section className="preview-card"><span className="eyebrow">LIVE PREVIEW</span><div className="preview-stage"><div className="preview-glow"/><AlienArt alien={preview} size={190}/><span className="sparkle s1">✦</span><span className="sparkle s2">✧</span></div><h2>{name || '꼬마별'}</h2><p>{personality} 친구</p></section>
       <section className="editor-card">
         <div className="form-section"><h3>01. 몸 색깔 고르기</h3><div className="color-row">{colors.map(c => <button aria-label={`색상 ${c}`} key={c} className={`color-dot ${color === c ? 'selected' : ''}`} style={{ background: c }} onClick={() => setColor(c)}/>)}</div></div>
-        <div className="form-section"><h3>02. 눈 모양 고르기</h3><div className="choice-row">{eyeOptions.map((e,i) => <button key={e} className={eyes === e ? 'choice selected' : 'choice'} onClick={() => setEyes(e)}>{['● ●','◕ ◕','♥ ♥'][i]}</button>)}</div></div>
-        <div className="form-section"><h3>03. 안테나 고르기</h3><div className="choice-row">{antennaOptions.map(a => <button key={a} className={antenna === a ? 'choice selected' : 'choice'} onClick={() => setAntenna(a)}>{a}</button>)}</div></div>
+        <div className="form-section"><h3>02. 눈 모양 고르기</h3><div className="choice-row">{eyeOptions.map((e,i) => <button key={e} aria-pressed={eyes === e} className={eyes === e ? 'choice selected' : 'choice'} onClick={() => setEyes(e)}>{['● ●','◕ ◕','♥ ♥'][i]}</button>)}</div></div>
+        <div className="form-section"><h3>03. 안테나 고르기</h3><div className="choice-row">{antennaOptions.map(a => <button key={a} aria-pressed={antenna === a} className={antenna === a ? 'choice selected' : 'choice'} onClick={() => setAntenna(a)}>{a}</button>)}</div></div>
         <div className="form-section"><h3>04. 어떤 성격일까?</h3><div className="tag-row">{personalities.map(p => <button key={p} className={personality === p ? 'tag selected' : 'tag'} onClick={() => setPersonality(p)}>{p}</button>)}</div></div>
         <div className="form-section"><h3>05. 이름 지어주기</h3><input className="name-input" value={name} maxLength={8} onChange={e => {setName(e.target.value);setError('')}} placeholder="이름을 8자 이내로 입력해줘"/><small className="helper">{name.length}/8자 · 한글과 영문 모두 좋아!</small>{error && <p className="error-text">{error}</p>}</div>
         <button className="primary-btn full-btn" onClick={save}>우주로 출발! <Sparkles size={18}/></button>
@@ -207,11 +215,11 @@ function ExplorePage() {
   if (mode === 'night') return <NightMode onExit={() => setMode('menu')}/>
   if (mode === 'stars') return <>
     <Header title="숨은 별 조각 찾기" subtitle="반짝이는 별 5개를 찾아보자!"/>
-    <div className="game-card"><div className="game-progress"><span>찾은 별</span><b>{starDone ? 5 : found.length} / 5</b></div><div className="star-field">{Array.from({length:5},(_,i)=><button key={i} className={`hidden-star ${found.includes(i) || starDone ? 'found' : ''}`} style={{left:`${[13,72,39,84,25][i]}%`,top:`${[22,35,68,75,48][i]}%`}} onClick={()=>tapStar(i)}>{found.includes(i)||starDone?'✦':'✧'}</button>)}</div>{message && <p className="success-note">{message}</p>}<button className="secondary-btn" onClick={()=>setMode('menu')}>탐험 메뉴로</button></div>
+    <div className="game-card"><div className="game-progress"><span>찾은 별</span><b>{starDone ? 5 : found.length} / 5</b></div><div className="star-field">{Array.from({length:5},(_,i)=><button key={i} className={`hidden-star ${found.includes(i) || starDone ? 'found' : ''}`} style={{left:`${[13,72,39,84,25][i]}%`,top:`${[22,35,68,75,48][i]}%`}} onClick={()=>tapStar(i)}>{found.includes(i)||starDone?'✦':'✧'}</button>)}</div>{message && <p className="success-note">{message}</p>}<button className="secondary-btn" onClick={()=>setMode('menu')}><X size={16}/> 그만하기</button></div>
   </>
   if (mode === 'pattern') return <>
     <Header title="패턴 순서 기억하기" subtitle="빛나는 우주 기호의 순서를 기억해줘!"/>
-    <div className="game-card pattern-card"><div className="pattern-sequence">{[0,1,2].map((n)=><div className="pattern-dot" key={n}>{patternStarted ? ['☾','✦','◈'][pattern[n]] : '✧'}</div>)}</div><p>{patternStarted ? '기억한 순서대로 아래 기호를 눌러줘.' : '시작 버튼을 누르고 순서를 확인해봐!'}</p><div className="pattern-buttons">{['☾','✦','◈'].map((s,i)=><button key={s} onClick={()=>tapPattern(i)}>{s}</button>)}</div><button className="primary-btn" onClick={()=>{setPatternStarted(true);setSequence([]);setPatternDone(false);setMessage('')}}>패턴 시작하기</button>{message && <p className="success-note">{message}</p>}<button className="secondary-btn" onClick={()=>setMode('menu')}>탐험 메뉴로</button></div>
+    <div className="game-card pattern-card"><div className="pattern-sequence">{[0,1,2].map((n)=><div className="pattern-dot" key={n}>{patternStarted ? ['☾','✦','◈'][pattern[n]] : '✧'}</div>)}</div><p>{patternStarted ? '기억한 순서대로 아래 기호를 눌러줘.' : '시작 버튼을 누르고 순서를 확인해봐!'}</p><div className="pattern-buttons">{['☾','✦','◈'].map((s,i)=><button key={s} onClick={()=>tapPattern(i)}>{s}</button>)}</div><button className="primary-btn" onClick={()=>{setPatternStarted(true);setSequence([]);setPatternDone(false);setMessage('')}}>패턴 시작하기</button>{message && <p className="success-note">{message}</p>}<button className="secondary-btn" onClick={()=>setMode('menu')}><X size={16}/> 그만하기</button></div>
   </>
   return <>
     <Header title="탐험하기" subtitle="오늘은 어떤 모험을 떠나볼까?"/>
