@@ -223,14 +223,14 @@ function ExplorePage() {
     if (pattern[next.length - 1] !== i) { setMessage('괜찮아! 다시 천천히 해볼까?'); setSequence([]); return }
     if (next.length === 3) { completeMission('m_pattern_01'); setPatternDone(true); setMessage('완벽해! 우주 모자를 발견했어!') }
   }
-  if (mode === 'night') return <NightMode onExit={() => setMode('menu')}/>
+  if (mode === 'night') return <NightMode/>
   if (mode === 'stars') return <>
     <Header title="숨은 별 조각 찾기" subtitle="반짝이는 별 5개를 찾아보자!"/>
-    <div className="game-card"><div className="game-progress"><span>찾은 별</span><b>{starDone ? 5 : found.length} / 5</b></div><div className="star-field">{Array.from({length:5},(_,i)=><button key={i} className={`hidden-star ${found.includes(i) || starDone ? 'found' : ''}`} style={{left:`${[13,72,39,84,25][i]}%`,top:`${[22,35,68,75,48][i]}%`}} onClick={()=>tapStar(i)}>{found.includes(i)||starDone?'✦':'✧'}</button>)}</div>{message && <p className="success-note">{message}</p>}<button className="secondary-btn" onClick={()=>setMode('menu')}><X size={16}/> 그만하기</button></div>
+    <div className="game-card"><div className="game-progress"><span>찾은 별</span><b>{starDone ? 5 : found.length} / 5</b></div><div className="star-field">{Array.from({length:5},(_,i)=><button key={i} className={`hidden-star ${found.includes(i) || starDone ? 'found' : ''}`} style={{left:`${[13,72,39,84,25][i]}%`,top:`${[22,35,68,75,48][i]}%`}} onClick={()=>tapStar(i)}>{found.includes(i)||starDone?'✦':'✧'}</button>)}</div>{message && <p className="success-note">{message}</p>}</div>
   </>
   if (mode === 'pattern') return <>
     <Header title="패턴 순서 기억하기" subtitle="빛나는 우주 기호의 순서를 기억해줘!"/>
-    <div className="pattern-screen"><div className="pattern-exit-row"><button className="secondary-btn" onClick={()=>setMode('menu')}><X size={16}/> 그만하기</button></div><div className="game-card pattern-card"><div className="pattern-sequence">{[0,1,2].map((n)=><div className="pattern-dot" key={n}>{patternStarted ? ['☾','✦','◈'][pattern[n]] : '✧'}</div>)}</div><p>{patternStarted ? '기억한 순서대로 아래 기호를 눌러줘.' : '시작 버튼을 누르고 순서를 확인해봐!'}</p><div className="pattern-buttons">{['☾','✦','◈'].map((s,i)=><button key={s} onClick={()=>tapPattern(i)}>{s}</button>)}</div><button className="primary-btn" onClick={()=>{setPatternStarted(true);setSequence([]);setPatternDone(false);setMessage('')}}>패턴 시작하기</button>{message && <p className="success-note">{message}</p>}</div></div>
+    <div className="pattern-screen"><div className="game-card pattern-card"><div className="pattern-sequence">{[0,1,2].map((n)=><div className="pattern-dot" key={n}>{patternStarted ? ['☾','✦','◈'][pattern[n]] : '✧'}</div>)}</div><p>{patternStarted ? '기억한 순서대로 아래 기호를 눌러줘.' : '시작 버튼을 누르고 순서를 확인해봐!'}</p><div className="pattern-buttons">{['☾','✦','◈'].map((s,i)=><button key={s} onClick={()=>tapPattern(i)}>{s}</button>)}</div><button className="primary-btn" onClick={()=>{setPatternStarted(true);setSequence([]);setPatternDone(false);setMessage('')}}>패턴 시작하기</button>{message && <p className="success-note">{message}</p>}</div></div>
   </>
   return <>
     <Header title="탐험하기" subtitle="오늘은 어떤 모험을 떠나볼까?"/>
@@ -242,13 +242,13 @@ function ExplorePage() {
     </div>
   </>
 }
-function NightMode({ onExit }: { onExit: () => void }) {
+function NightMode() {
   const [feeling, setFeeling] = useState('')
   const [activity, setActivity] = useState('호흡')
   const [breathing, setBreathing] = useState(false)
   const [stars, setStars] = useState<number[]>([])
   const [showIdea, setShowIdea] = useState(false)
-  return <div className="night-screen"><button className="night-exit" onClick={onExit}><X size={17}/> 그만하기</button><div className="night-sky">✦　　　·　✧　　　　✦　　·</div><div className="night-content"><span className="eyebrow">NIGHT BUDDY</span><div className="night-friend"><AlienArt size={150}/></div><h1>괜찮아, 우주 친구가<br/>곁에 있어.</h1><p>언제든 천천히 둘러봐도 돼.</p>
+  return <div className="night-screen"><div className="night-sky">✦　　　·　✧　　　　✦　　·</div><div className="night-content"><span className="eyebrow">NIGHT BUDDY</span><div className="night-friend"><AlienArt size={150}/></div><h1>괜찮아, 우주 친구가<br/>곁에 있어.</h1><p>언제든 천천히 둘러봐도 돼.</p>
     <div className="feeling-box"><b>지금 기분은 어때?</b><div className="feeling-row">{['😊','😐','😟','😴'].map(f=><button className={feeling===f?'selected':''} key={f} onClick={()=>setFeeling(f)}>{f}</button>)}</div>{feeling && <small>기분을 알려줘서 고마워. 어떤 마음이든 괜찮아.</small>}</div>
     <div className="night-activities"><button className={activity==='호흡'?'selected':''} onClick={()=>setActivity('호흡')}>별빛 호흡</button><button className={activity==='별'?'selected':''} onClick={()=>setActivity('별')}>별 밝히기</button><button className={activity==='상상'?'selected':''} onClick={()=>setActivity('상상')}>상상 카드</button></div>
     {activity==='호흡' && <div className="breath-area"><div className={breathing?'breath-orb breathing':'breath-orb'}>숨</div><p>4초 들이마시고 · 4초 멈추고 · 4초 내쉬어봐</p><button className="secondary-btn" onClick={()=>setBreathing(!breathing)}>{breathing?'잠깐 쉬기':'호흡 시작하기'}</button></div>}
