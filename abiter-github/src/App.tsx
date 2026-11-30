@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react'
+import { useState, type DragEvent, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Home, Sparkles, Map, Compass, BookOpen, Settings, Star, Plus, WandSparkles,
@@ -158,16 +158,17 @@ function MapPage() {
   const [selected, setSelected] = useState<string | null>(null)
   const activeTheme = themes.find(t => t.id === state.mapTheme) || themes[0]
   const placements = state.placements.filter(p => p.mapTheme === state.mapTheme)
-  function placeAt(e: PointerEvent<HTMLDivElement>) {
-    if (!dragId) return
+  function placeAt(e: MouseEvent<HTMLDivElement>) {
+    if (!dragId || (e.target as HTMLElement).closest('button')) return
     const rect = e.currentTarget.getBoundingClientRect()
     const x = Math.max(5, Math.min(95, (e.clientX - rect.left) / rect.width * 100))
     const y = Math.max(8, Math.min(90, (e.clientY - rect.top) / rect.height * 100))
     setPlacement({ placementId: crypto.randomUUID(), alienId: dragId, mapTheme: state.mapTheme, xRatio: x, yRatio: y })
     setDragId(null)
   }
-  function dropAt(e: React.DragEvent<HTMLDivElement>) {
+  function dropAt(e: DragEvent<HTMLDivElement>) {
     e.preventDefault()
+    e.stopPropagation()
     const alienId = e.dataTransfer.getData('text/plain') || dragId
     if (!alienId) return
     const rect = e.currentTarget.getBoundingClientRect()
@@ -179,13 +180,13 @@ function MapPage() {
   return <>
     <Header title="나만의 지도" subtitle="우주 친구들을 원하는 곳에 놓아봐!"/>
     <div className="theme-row">{themes.map(t => <button key={t.id} className={state.mapTheme === t.id ? 'theme-chip selected' : 'theme-chip'} onClick={() => setTheme(t.id)}>{t.emoji} {t.name}</button>)}</div>
-    <section className={`map-canvas ${activeTheme.cls} ${clean ? 'clean' : ''}`} onPointerUp={placeAt} onDragOver={e => e.preventDefault()} onDrop={dropAt}>
+    <section className={`map-canvas ${activeTheme.cls} ${clean ? 'clean' : ''} ${dragId ? 'drag-ready' : ''}`} onClick={placeAt} onDragOver={e => {e.preventDefault(); e.dataTransfer.dropEffect = 'move'}} onDrop={dropAt}>
       <div className="map-stars">✦　·　✧　　　·　　 ✦　　　·　✧</div><div className="map-hill hill-one"/><div className="map-hill hill-two"/>
       <div className="map-label">{activeTheme.emoji} {activeTheme.name}</div>
       {placements.map(p => {
         const a = state.aliens.find(x => x.id === p.alienId)
         if (!a) return null
-        return <button key={p.placementId} draggable={!clean} onDragStart={e => {e.dataTransfer.setData('text/plain', a.id); removePlacement(p.placementId); setDragId(a.id)}} className="placed-alien" style={{ left: `${p.xRatio}%`, top: `${p.yRatio}%` }} onPointerDown={e => e.stopPropagation()} onClick={() => {setSelected(p.placementId);setBubble(`${a.name}: 안녕! 오늘 우주는 어때?`)}}><AlienArt alien={a} size={66}/><span>{a.name}</span></button>
+        return <button key={p.placementId} draggable={!clean} onDragStart={e => {e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', a.id); removePlacement(p.placementId); setDragId(a.id)}} className="placed-alien" style={{ left: `${p.xRatio}%`, top: `${p.yRatio}%` }} onPointerDown={e => e.stopPropagation()} onClick={() => {setSelected(p.placementId);setBubble(`${a.name}: 안녕! 오늘 우주는 어때?`)}}><AlienArt alien={a} size={66}/><span>{a.name}</span></button>
       })}
       {dragId && <div className="drop-hint">여기에 친구를 놓아줘!</div>}
       {!clean && <div className="map-tools"><button onClick={() => setClean(true)}><Eye size={16}/> Clean View</button></div>}
@@ -194,7 +195,7 @@ function MapPage() {
     </section>
     {!clean && <section className="map-drawer"><div className="section-heading compact"><div><h2>내 외계인 친구</h2><p>친구를 지도 위로 끌어다 놓아줘. 모바일은 친구를 누른 뒤 지도를 터치해도 돼!</p></div></div>
       {state.aliens.length === 0 ? <div className="empty-inline">아직 만든 친구가 없어. 먼저 외계인을 만들어줘!</div> :
-        <div className="alien-drawer">{state.aliens.map(a => <button key={a.id} draggable className={dragId === a.id ? 'drawer-alien selected' : 'drawer-alien'} onDragStart={e => {e.dataTransfer.setData('text/plain', a.id); setDragId(a.id)}} onClick={() => setDragId(a.id)}><AlienArt alien={a} size={58}/><span>{a.name}</span>{dragId === a.id && <Check size={14}/>}</button>)}</div>}
+        <div className="alien-drawer">{state.aliens.map(a => <button key={a.id} draggable className={dragId === a.id ? 'drawer-alien selected' : 'drawer-alien'} onDragStart={e => {e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/plain', a.id); setDragId(a.id)}} onClick={() => setDragId(a.id)}><AlienArt alien={a} size={58}/><span>{a.name}</span>{dragId === a.id && <Check size={14}/>}</button>)}</div>}
       {selected && <button className="text-danger" onClick={() => {removePlacement(selected);setSelected(null);setBubble('')}}><Trash2 size={15}/> 선택한 친구 지도에서 빼기</button>}
       {dragId && <p className="helper">선택 완료! 지도 위 원하는 위치를 터치해줘.</p>}
     </section>}
