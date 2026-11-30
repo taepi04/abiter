@@ -52,3 +52,9 @@ button{ -webkit-tap-highlight-color:transparent; touch-action:manipulation }
   .nav-item span{font-size:8px;letter-spacing:-.3px}
   .quick-card{padding:13px}
 }
+
+
+/* Consistent stop action for every exploration activity */
+.explore-stop{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:132px;margin-top:16px}
+.choice[aria-pressed="true"]{outline:2px solid #8debd5;outline-offset:2px;box-shadow:0 0 0 4px #8debd51c}
+.choice:focus-visible,.tag:focus-visible,.color-dot:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
